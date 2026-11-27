@@ -76,15 +76,14 @@
       "type": "kernel",
     },
     {
-      "key": "│ {#33}󰍛 cpu      {#keys}│",
-      "type": "cpu",
-      "showPeCoreCount": true,
+      "key": "│ {#33}󰩟 network  {#keys}│",
+      "type": "localip",
+      "format": "{ipv4} ({ifname})",
     },
     {
-      "key": "│ {#31} dgpu     {#keys}│",
-      "type": "gpu",
-      "detectionMethod": "pci",
-      "hideType": "integrated",
+      "key": "│ {#31}󰍛 cpu      {#keys}│",
+      "type": "cpu",
+      "showPeCoreCount": true,
     },
     {
       "key": "│ {#35}󰇄 igpu     {#keys}│",
@@ -92,6 +91,13 @@
       "detectionMethod": "pci",
       "hideType": "discrete",
     },
+
+    {
+      "key": "├────────────┤",
+      "type": "custom",
+      "format": "---",
+    },
+
     {
       "key": "│ {#32} memory   {#keys}│",
       "type": "memory",
@@ -107,9 +113,10 @@
       "folders": "/mnt/games",
     },
     {
-      "key": "│ {#35}󰩟 network  {#keys}│",
-      "type": "localip",
-      "format": "{ipv4} ({ifname})",
+      "key": "│ {#35}󰖺 dgpu     {#keys}│",
+      "type": "gpu",
+      "detectionMethod": "pci",
+      "hideType": "integrated",
     },
     {
       "key": "├────────────┤",

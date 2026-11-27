@@ -47,11 +47,20 @@ as_user() {
 }
 
 # Power state straight from sysfs, so it doesn't depend on parsing acpid's event arguments.
-on_ac=0
-for d in /sys/class/power_supply/*/; do
-  [[ -r ${d}type && -r ${d}online ]] || continue # batteries have no "online" file
-  [[ $(<"${d}type") == Mains && $(<"${d}online") == 1 ]] && on_ac=1
-done
+read_ac() {
+  local d on=0
+  for d in /sys/class/power_supply/*/; do
+    [[ -r ${d}type && -r ${d}online ]] || continue # batteries have no "online" file
+    [[ $(<"${d}type") == Mains && $(<"${d}online") == 1 ]] && on=1
+  done
+  echo "$on"
+}
+
+on_ac=$(read_ac)
+if ((EUID == 0)); then # only when started by acpid
+  sleep 3
+  [[ $(read_ac) == "$on_ac" ]] || exit 0 # it flapped back, ignore
+fi
 
 if ((on_ac)); then
   rate=$AC_RATE
