@@ -304,16 +304,14 @@ def main():
     nw = max((len(e["name"]) for e in storage_entries), default=4)
     sw = max((len(fmt_size(e["total_b"])) for e in storage_entries), default=6)
 
-    # Build the text rows first so the width can be measured
-    root = next((e for e in storage_entries if e["name"] == "Root"), None)
-    usage_line = None
-    if root:
-        a = alert_for(root["pct"])
-        used_txt = fmt_size(root["used_b"])
+    def usage_row(e):
+        a = alert_for(e["pct"])
+        used_txt = fmt_size(e["used_b"])
         used_txt = c(used_txt, a) if a else used_txt
-        usage_line = (
-            f"{GAUGE_ICON} | Usage: {used_txt} of {fmt_size(root['total_b'])} Total"
-        )
+        return f"{GAUGE_ICON} | Usage: {used_txt} of {fmt_size(e['total_b'])} Total"
+
+    root = next((e for e in storage_entries if e["name"] == "Root"), None)
+    usage_line = usage_row(root) if root else None
 
     entry_rows = []
     for entry in storage_entries:
@@ -334,7 +332,7 @@ def main():
         elif h == "N/A":
             health_display = c(health_display, COLORS["bright_black"])
 
-            # All three rows follow the same pattern: leading icon | field | field ...
+        # All three rows follow the same pattern: leading icon | field | field ...
         rows = [
             f"{entry['icon']} | {entry['name']:<{nw}} | "
             f"{fmt_size(entry['total_b']):<{sw}} | {TEMP_ICON} {temp_display} | "
@@ -354,7 +352,7 @@ def main():
         rows.append(f"{SPEED_ICON} | {READ_ICON} {rs} | {WRITE_ICON} {ws}")
         entry_rows.append((entry, rows))
 
-    all_rows = ([usage_line] if usage_line else []) + [
+    all_rows = [usage_row(e) for e in storage_entries] + [
         r for _, rows in entry_rows for r in rows
     ]
     W = max((vis_len(r) for r in all_rows), default=30)
@@ -370,6 +368,14 @@ def main():
         lines += [f"{LEFT_PAD}{usage_line}", f"{LEFT_PAD}{solid} "]
 
     for i, (entry, rows) in enumerate(entry_rows):
+        if entry is not root:
+            if i > 0:
+                lines.append("")
+                lines.append(f"{LEFT_PAD}{solid} ")  # separator above
+            lines += [
+                f"{LEFT_PAD}{usage_row(entry)}",
+                f"{LEFT_PAD}{solid} ",
+            ]  # usage + separator below
         lines += [f"{LEFT_PAD}{r}" for r in rows]
 
         filled = round(entry["pct"] / 100 * inner_w)
@@ -382,18 +388,15 @@ def main():
             f"{LEFT_PAD}{c('│', white)}{bar}{c('│', white)}",
             f"{LEFT_PAD}{c('│', white)}{bar}{c('│', white)}",
             f"{LEFT_PAD}{c('╰' + '─' * inner_w + '╯', white)}",
-            "",
-            f"{LEFT_PAD}{solid}",
         ]
 
         legend = (
             f"{c('█', COLORS['red'])} Used {entry['pct']}%    "
             f"{c('█', COLORS['bright_black'])} Free {100 - entry['pct']}%"
         )
+
         pad = max(0, round((len(LEFT_PAD) + W / 2) * 1.1 - vis_len(legend) / 2))
         lines.append(f"<span size='10000'>{' ' * pad}{legend}</span>")
-        if i < len(entry_rows) - 1:
-            lines.append("")
 
     lines.append("<span size='1'>\n</span>")
 
