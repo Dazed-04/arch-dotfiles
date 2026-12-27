@@ -11,6 +11,7 @@ export FONTCONFIG_PATH=/etc/fonts
 export QT_QPA_PLATFORMTHEME=qt6ct
 export GOPATH="$HOME/go"
 export _ZO_ECHO=1
+export CUDA_HOME=/opt/cuda
 # export NVM_DIR="$HOME/.config/nvm"
 
 # Put the newest installed node's bin dir on PATH (no nvm load needed)
@@ -26,6 +27,7 @@ path=(
   "$HOME/.local/bin"
   "$HOME/.cargo/bin"
   "$GOPATH/bin"
+  "$CUDA_HOME/bin"
   $path
 )
 # Prune nonexistent dirs cleanly
